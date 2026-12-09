@@ -433,6 +433,20 @@ function describe(entry: Entry, run?: number) {
             `, cropped from a picture of ${textIn(entry.detail.map)}`}
         </>
       );
+    case "remove_player_background": {
+      const map = textIn(entry.detail.map);
+      return (
+        <>
+          removed <Target entry={entry} />
+          &apos;s profile background
+          {map && (
+            <>
+              , a picture of <MapLink map={map} />
+            </>
+          )}
+        </>
+      );
+    }
     default:
       return action satisfies never;
   }

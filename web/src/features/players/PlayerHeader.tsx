@@ -1,14 +1,17 @@
 // The top of a player's pages: avatar, name, flag and Steam profile link, with the Profile / Manage switch for
-// staff. It sits in the player's layout, so switching to the Manage view keeps it in place.
+// staff, over the background the player chose (`BackgroundHeader`). It sits in the player's layout, so switching
+// to the Manage view keeps it in place.
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Schemas } from "@/api/client";
 import { signedInPlayer } from "@/features/auth/signedInPlayer";
+import { RemoveBackground } from "@/features/staff/players/RemoveBackground";
 import { getStaffPlayer } from "@/features/staff/players/staffPlayer";
 import { Avatar } from "@/ui/Avatar";
 import { Badge } from "@/ui/Badge";
 import { Flag } from "@/ui/Flag";
 import { PathTabs } from "@/ui/PathTabs";
+import { BackgroundHeader } from "./BackgroundHeader";
 import { getPlayer } from "./playerDetail";
 
 export async function PlayerHeader({ steamid }: { steamid: string }) {
@@ -32,13 +35,43 @@ export async function PlayerHeader({ steamid }: { steamid: string }) {
   const banned = staffView?.bans?.some((ban) => ban.active) ?? false;
 
   return (
-    <header className="motion-enter flex flex-wrap items-center gap-5">
+    <BackgroundHeader
+      steamid={player.steamid64}
+      background={profile?.background}
+      own={isOwn}
+      actions={
+        <>
+          {/* A player SourceJump hasn't seen has no profile to switch to. */}
+          {manager && profile && (
+            <PathTabs
+              label="View"
+              tabs={[
+                { href: `/players/${player.steamid64}`, label: "Profile" },
+                {
+                  href: `/players/${player.steamid64}/manage`,
+                  label: "Manage",
+                },
+              ]}
+            />
+          )}
+          {profile?.background &&
+            !isOwn &&
+            me?.privileges.includes("manage_bans") && (
+              <RemoveBackground
+                steamid={player.steamid64}
+                playerName={player.name}
+              />
+            )}
+        </>
+      }
+    >
       <Avatar
         name={player.name}
         src={player.avatar_url ?? undefined}
         size="xl"
+        className="relative"
       />
-      <div className="flex flex-col gap-1.5">
+      <div className="relative flex flex-col gap-1.5">
         <div className="flex items-center gap-3">
           <h1 className="text-3xl font-bold">{player.name}</h1>
           <Flag
@@ -62,18 +95,7 @@ export async function PlayerHeader({ steamid }: { steamid: string }) {
           <ExternalLink aria-hidden className="size-3.5" />
         </a>
       </div>
-      {/* A player SourceJump hasn't seen has no profile to switch to. */}
-      {manager && profile && (
-        <PathTabs
-          label="View"
-          className="ml-auto self-start"
-          tabs={[
-            { href: `/players/${player.steamid64}`, label: "Profile" },
-            { href: `/players/${player.steamid64}/manage`, label: "Manage" },
-          ]}
-        />
-      )}
-    </header>
+    </BackgroundHeader>
   );
 }
 

@@ -109,6 +109,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/backgrounds/maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Maps with pictures whose name contains the search: those starting with it first, then by name. Up to 8. */
+        get: operations["background_maps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/badges": {
         parameters: {
             query?: never;
@@ -514,6 +531,24 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/players/{player}/background": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set your own profile's background. */
+        put: operations["set_player_background"];
+        post?: never;
+        /** Remove a profile's background: your own, or as staff with `manage_bans`, anyone's. */
+        delete: operations["remove_player_background"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2048,9 +2083,44 @@ export interface components {
          * @enum {string}
          */
         Background: "plain" | "tinted" | "rays" | "stars";
+        /** @description A new background: which map picture, and where it sits. */
+        BackgroundInput: components["schemas"]["BackgroundPlacement"] & {
+            /**
+             * Format: int64
+             * @description One of a map's pictures, by the ID `GET /v1/backgrounds/maps` gives.
+             */
+            image_id: number;
+        };
+        /** @description A map to take a background from, with its pictures. */
+        BackgroundMap: {
+            /** @description In the map's order, the cover first. */
+            images: components["schemas"]["MapImage"][];
+            name: string;
+        };
         BackgroundOption: {
             key: components["schemas"]["Background"];
             name: string;
+        };
+        /**
+         * @description Where the picture sits in the header. It first covers the header, then is scaled by `zoom` about the point
+         *     (`x`, `y`): that point of the picture stays on the same point of the header, in percent of each.
+         */
+        BackgroundPlacement: {
+            /**
+             * Format: float
+             * @description 0 (left) to 100 (right).
+             */
+            x: number;
+            /**
+             * Format: float
+             * @description 0 (top) to 100 (bottom).
+             */
+            y: number;
+            /**
+             * Format: float
+             * @description 1 (the picture just covers the header) to 3.
+             */
+            zoom: number;
         };
         BadgeActivity: {
             /** @description Newest first. */
@@ -3490,6 +3560,7 @@ export interface components {
              */
             all_styles: components["schemas"]["StyleTotals"];
             avatar_url?: string | null;
+            background?: components["schemas"]["ProfileBackground"] | null;
             /** @description Whether the player picked `country_code` themselves, rather than it coming from Steam. */
             country_chosen: boolean;
             /** @description ISO 3166-1 alpha-2: the one the player picked, or else their Steam profile's. None if neither has one. */
@@ -3783,6 +3854,12 @@ export interface components {
             /** @description Privileges to take away. Any but `manage_privileges`. */
             revoke?: components["schemas"]["Privilege"][];
         };
+        /** @description A profile's background as a header draws it. */
+        ProfileBackground: components["schemas"]["BackgroundPlacement"] & {
+            image: components["schemas"]["MapImage"];
+            /** @description The map the picture is of. */
+            map: string;
+        };
         ProfileBadge: {
             art: components["schemas"]["BadgeArt"];
             description: string;
@@ -4009,6 +4086,10 @@ export interface components {
             hidden_at: string;
             hidden_by?: components["schemas"]["PlayerRef"] | null;
             /** @description Why staff removed it. None when its author did. */
+            reason?: string | null;
+        };
+        RemoveBackgroundInput: {
+            /** @description Required when staff remove someone else's background: why, for the staff log. */
             reason?: string | null;
         };
         RemoveBadgeRequest: {
@@ -4497,7 +4578,7 @@ export interface components {
          *     the staff tools grow.
          * @enum {string}
          */
-        StaffAction: "grant_privileges" | "revoke_privileges" | "issue_key" | "revoke_key" | "replace_key" | "list_server" | "unlist_server" | "mark_server_whitelist" | "mark_server_public" | "publish_ruleset" | "publish_policy" | "set_tier" | "set_map_image" | "add_map_image" | "remove_map_image" | "order_map_images" | "set_banner_focus" | "set_map_description" | "set_map_release" | "publish_zones" | "upload_viewer_file" | "invalidate_run" | "invalidate_player_runs" | "invalidate_key_runs" | "invalidate_server_runs" | "restore_run" | "restore_runs" | "ban_player" | "lift_ban" | "hide_post" | "restore_post" | "edit_post" | "edit_player_details" | "hide_run_comment" | "restore_run_comment" | "create_badge" | "edit_badge" | "retire_badge" | "unretire_badge" | "delete_badge" | "award_badge" | "remove_badge" | "create_badge_category" | "edit_badge_category" | "delete_badge_category" | "order_badge_categories" | "create_map_set" | "edit_map_set" | "delete_map_set" | "add_badge_emblem";
+        StaffAction: "grant_privileges" | "revoke_privileges" | "issue_key" | "revoke_key" | "replace_key" | "list_server" | "unlist_server" | "mark_server_whitelist" | "mark_server_public" | "publish_ruleset" | "publish_policy" | "set_tier" | "set_map_image" | "add_map_image" | "remove_map_image" | "order_map_images" | "set_banner_focus" | "set_map_description" | "set_map_release" | "publish_zones" | "upload_viewer_file" | "invalidate_run" | "invalidate_player_runs" | "invalidate_key_runs" | "invalidate_server_runs" | "restore_run" | "restore_runs" | "ban_player" | "lift_ban" | "hide_post" | "restore_post" | "edit_post" | "edit_player_details" | "remove_player_background" | "hide_run_comment" | "restore_run_comment" | "create_badge" | "edit_badge" | "retire_badge" | "unretire_badge" | "delete_badge" | "award_badge" | "remove_badge" | "create_badge_category" | "edit_badge_category" | "delete_badge_category" | "order_badge_categories" | "create_map_set" | "edit_map_set" | "delete_map_set" | "add_badge_emblem";
         StaffBadge: {
             art: components["schemas"]["BadgeArt"];
             /** Format: int64 */
@@ -5016,6 +5097,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    background_maps: {
+        parameters: {
+            query: {
+                /** @description Part of a map's name; spaces count as underscores. */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackgroundMap"][];
+                };
             };
         };
     };
@@ -5848,6 +5951,130 @@ export interface operations {
                 };
             };
             /** @description Not a SteamID */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_player_background: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description SteamID64, SteamID2 or SteamID3 */
+                player: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackgroundInput"];
+            };
+        };
+        responses: {
+            /** @description Saved, as the profile now shows it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileBackground"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Someone else's profile, banned from editing, or not from SourceJump's pages */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description SourceJump has no such player */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description No such map picture, or the placement is out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Saved a moment ago */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_player_background: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description SteamID64, SteamID2 or SteamID3 */
+                player: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveBackgroundInput"];
+            };
+        };
+        responses: {
+            /** @description Removed, or there was none */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Someone else's background without `manage_bans`, or not from SourceJump's pages */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A staff removal has no reason */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -108,6 +108,9 @@ pub enum StaffAction {
     /// Changed someone else's profile details. Target: their SteamID64; detail: `changed` (field names),
     /// `before` (the details as they were).
     EditPlayerDetails,
+    /// Removed someone else's profile background. Target: their SteamID64; detail: `map` (the picture's map),
+    /// `image` (the picture's ID).
+    RemovePlayerBackground,
     /// Removed someone else's comment on a run. Target: the comment ID; detail: `run` (its ID), `body`,
     /// `author` (SteamID64), `author_name`.
     HideRunComment,
@@ -155,7 +158,7 @@ pub enum StaffAction {
 }
 
 impl StaffAction {
-    const ALL: [Self; 50] = [
+    const ALL: [Self; 51] = [
         Self::GrantPrivileges,
         Self::RevokePrivileges,
         Self::IssueKey,
@@ -189,6 +192,7 @@ impl StaffAction {
         Self::RestorePost,
         Self::EditPost,
         Self::EditPlayerDetails,
+        Self::RemovePlayerBackground,
         Self::HideRunComment,
         Self::RestoreRunComment,
         Self::CreateBadge,
@@ -243,6 +247,7 @@ impl StaffAction {
             Self::RestorePost => "restore_post",
             Self::EditPost => "edit_post",
             Self::EditPlayerDetails => "edit_player_details",
+            Self::RemovePlayerBackground => "remove_player_background",
             Self::HideRunComment => "hide_run_comment",
             Self::RestoreRunComment => "restore_run_comment",
             Self::CreateBadge => "create_badge",
@@ -278,7 +283,8 @@ impl StaffAction {
             | Self::BanPlayer
             | Self::LiftBan
             | Self::EditPlayerDetails
-            | Self::RemoveBadge => true,
+            | Self::RemoveBadge
+            | Self::RemovePlayerBackground => true,
             Self::IssueKey
             | Self::RevokeKey
             | Self::ReplaceKey
@@ -351,7 +357,8 @@ impl StaffAction {
             | Self::RevokePrivileges
             | Self::BanPlayer
             | Self::LiftBan
-            | Self::EditPlayerDetails => LogKind::Players,
+            | Self::EditPlayerDetails
+            | Self::RemovePlayerBackground => LogKind::Players,
             Self::InvalidateRun
             | Self::InvalidatePlayerRuns
             | Self::InvalidateKeyRuns
