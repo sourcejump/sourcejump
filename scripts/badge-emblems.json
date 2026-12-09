@@ -226,6 +226,75 @@
           "subject": "a stone arch bridge"
         }
       ]
+    },
+    "005": {
+      "size": "2K",
+      "emblems": [
+        {
+          "id": "lib-sneaker",
+          "subject": "a single sneaker mid-leap, laces flying"
+        },
+        {
+          "id": "lib-finish-flag",
+          "subject": "a black and white checkered finish flag on a short pole"
+        },
+        {
+          "id": "lib-treasure-chest",
+          "subject": "an open treasure chest full of gold coins"
+        },
+        {
+          "id": "lib-brass-compass",
+          "subject": "a brass compass"
+        },
+        {
+          "id": "lib-crab",
+          "subject": "a red crab walking sideways"
+        },
+        {
+          "id": "lib-summit",
+          "subject": "a snowy mountain peak with a small flag on top"
+        },
+        {
+          "id": "lib-crown",
+          "subject": "a golden crown"
+        },
+        {
+          "id": "lib-laurel-wreath",
+          "subject": "a laurel wreath"
+        },
+        {
+          "id": "lib-castle-tower",
+          "subject": "a stone castle tower"
+        },
+        {
+          "id": "lib-hammer",
+          "subject": "a claw hammer"
+        },
+        {
+          "id": "lib-iron-key",
+          "subject": "an old iron key"
+        },
+        {
+          "id": "lib-flask",
+          "subject": "a glass lab flask with bubbling liquid"
+        },
+        {
+          "id": "lib-torch",
+          "subject": "a lit torch"
+        },
+        {
+          "id": "lib-trophy",
+          "subject": "a trophy cup with two handles"
+        },
+        {
+          "id": "lib-stopwatch",
+          "subject": "a silver stopwatch"
+        },
+        {
+          "id": "lib-lightning",
+          "subject": "a lightning bolt"
+        }
+      ]
     }
   }
 }
