@@ -46,8 +46,9 @@ export function Donut({
   caption?: string;
 }) {
   const total = slices.reduce((sum, slice) => sum + slice.value, rest);
-  // Each slice is a dashed stroke around the ring: as long as its share, starting where the last one ended.
-  // Strokes rather than wedge paths, so a slice is one circle and grows its width on hover.
+  // Each slice is a stroked arc: as long as its share, starting where the last one ended. A stroke rather than
+  // a filled wedge, so it grows its width on hover. An arc of its own rather than a dash along a full circle:
+  // browsers cut dashes at slanted angles, which showed as skewed gaps between slices.
   const share = (value: number) => (total > 0 ? (value / total) * 100 : 0);
   const placed = slices.map((slice, index) => ({
     ...slice,
@@ -61,7 +62,7 @@ export function Donut({
   return (
     <svg
       viewBox="0 0 100 100"
-      className="size-36 shrink-0 -rotate-90"
+      className="size-36 shrink-0 -rotate-90 overflow-visible"
       role="img"
       aria-label={label}
     >
@@ -76,16 +77,11 @@ export function Donut({
         />
       )}
       {rest > 0 && (
-        <circle
-          cx="50"
-          cy="50"
-          r={RADIUS}
+        <path
+          d={arc(restStart, Math.max((rest / total) * 100 - GAP, 0))}
           fill="none"
-          pathLength={100}
           strokeWidth={WIDTH}
           className="stroke-surface-raised"
-          strokeDasharray={`${Math.max((rest / total) * 100 - GAP, 0)} 100`}
-          strokeDashoffset={-restStart}
         />
       )}
       {placed.map(
@@ -99,22 +95,23 @@ export function Donut({
               aria-label={slice.label}
             >
               <title>{slice.label}</title>
-              <circle
-                cx="50"
-                cy="50"
-                r={RADIUS}
+              <path
+                // Very small parts still show as a sliver rather than vanishing into the gap. A lone slice
+                // fills the ring with no gap.
+                d={arc(
+                  slice.start,
+                  slice.length >= 100 ? 100 : Math.max(slice.length - GAP, 0.3),
+                )}
                 fill="none"
-                pathLength={100}
                 strokeWidth={WIDTH}
-                // Very small parts still show as a sliver rather than vanishing into the gap.
-                strokeDasharray={`${Math.max(slice.length - GAP, 0.3)} 100`}
-                strokeDashoffset={-slice.start}
                 style={{ "--slice": slice.color } as CSSProperties}
                 className={classNames(
-                  "stroke-(--slice) transition-[opacity,stroke-width] duration-(--duration-base) hover:stroke-[19]",
+                  // A grown slice pops outward only: scaled from the middle, with a width that keeps its inner
+                  // edge on the ring's (1.04 × (40 − 18.5 / 2) = 32), so the hole stays round.
+                  "[transform-origin:50px_50px] stroke-(--slice) transition-[opacity,stroke-width,scale] duration-(--duration-base) [transform-box:view-box] hover:scale-104 hover:stroke-[18.5]",
                   selected != null && selected !== slice.key && "opacity-25",
                   (selected === slice.key || highlighted === slice.key) &&
-                    "stroke-[19]",
+                    "scale-104 stroke-[18.5]",
                 )}
               />
             </Link>
@@ -143,4 +140,18 @@ export function Donut({
       </g>
     </svg>
   );
+}
+
+/** An arc along the ring from `start` for `length`, both in hundredths of the ring. A whole ring is two halves,
+ * as one arc can't end where it starts. */
+function arc(start: number, length: number): string {
+  const point = (at: number) => {
+    const angle = (at / 100) * 2 * Math.PI;
+    return `${50 + RADIUS * Math.cos(angle)} ${50 + RADIUS * Math.sin(angle)}`;
+  };
+  if (length >= 100) {
+    return `M ${point(start)} A ${RADIUS} ${RADIUS} 0 1 1 ${point(start + 50)} A ${RADIUS} ${RADIUS} 0 1 1 ${point(start)}`;
+  }
+  const largeArc = length > 50 ? 1 : 0;
+  return `M ${point(start)} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${point(start + length)}`;
 }

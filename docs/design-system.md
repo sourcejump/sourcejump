@@ -10,14 +10,14 @@ One visual language that every page is built from, so pages can't drift apart. S
 - Corners: `rounded-sm` (4px) for badges, `rounded-md` (8px) for controls and rows, `rounded-lg` (12px) only for padded cards and dialogs.
 
 ## Tokens
-`web/src/ui/tokens.css` holds every color, type size, radius, shadow and easing as Tailwind theme variables. Tailwind's own palette, radii, type scale and shadows are cleared, so `bg-red-500` or `rounded-3xl` don't compile. Spacing keeps Tailwind's 4px grid.
+`web/src/ui/tokens.css` holds every color, type size, radius, shadow and easing as Tailwind theme variables. Tailwind's own palette, radii, type scale and shadows are cleared: `bg-red-500` won't compile. Spacing keeps Tailwind's 4px grid.
 - Surfaces, darkest to lightest: `bg`, `surface`, `surface-raised`, `surface-overlay`. Borders: `border`, `border-strong`.
 - Text: `text`, `text-muted`, `text-subtle`. Accent: `accent`, `accent-hover`, `accent-soft`, `on-accent`.
 - Status: `success`, `warning`, `danger`, each with a `-soft` tint. Medals: `gold`, `silver`, `bronze`, `on-medal`.
 - Tiers: four ramp stops, `tier-1` (easiest) to `tier-4` (hardest). The tier count is staff data (`domain.md`), so `TierBadge` colors a tier by its position on the ramp, over a faint tint.
 - Series: `series-1`–`8`, then `series-other`: a chart's named parts (styles) by fixed place, never size (`seriesColor`); checked for color-blind separation.
 
-**Rule:** outside `web/src/ui/`, no raw colors and no arbitrary Tailwind values (`w-[13px]`, `bg-[#fff]`, `[color:red]`). ESLint enforces it (`web/eslint.config.mjs`, tested). If a page needs something the tokens can't express, add or extend a primitive in `src/ui/`.
+**Rule:** outside `web/src/ui/`, no raw colors and no arbitrary Tailwind values (`w-[13px]`, `bg-[#fff]`, `[color:red]`). ESLint enforces it (`web/eslint.config.mjs`, tested). For what tokens can't express, add or extend a primitive in `src/ui/`.
 
 ## Primitives (`web/src/ui/`)
 | Component | Use |
@@ -32,7 +32,7 @@ One visual language that every page is built from, so pages can't drift apart. S
 | `TierBadge` | `tier` and `tierCount` from the API |
 | `Avatar` | Steam avatar or initials; `sm` to `xl` |
 | `Flag` | Country flag from an ISO code, a grey placeholder without one; `hint` replaces its tooltip |
-| `Table` + `TableHead`/`TableBody`/`TableRow`/`TableHeaderCell`/`TableCell` | Leaderboards and staff lists; `numeric` cells right-align, `wrap` cells let long names wrap, a `separated` row starts a group apart. Lists drop or stack columns to fit a phone; anything still too wide scrolls sideways in its frame |
+| `Table` + `TableHead`/`TableBody`/`TableRow`/`TableHeaderCell`/`TableCell` | Leaderboards and staff lists; `numeric` cells right-align, `wrap` cells wrap long names, a `separated` row starts a group. Lists drop or stack columns to fit a phone; anything still too wide scrolls sideways in its frame |
 | `Tabs` | Panels on one page; `underline` or `segmented` |
 | `LinkTabs` | Looks like `Tabs`, but each tab is a link: a view the server renders, such as the Maps page's sort |
 | `Segmented` | Looks like segmented `Tabs`, for a choice that changes the view in place (a server's activity range, a post's kind). The chosen option is in the accent |
@@ -41,20 +41,21 @@ One visual language that every page is built from, so pages can't drift apart. S
 | `Pager`, `ListFooter` | Under a list: previous and next pages, or the count and "Show more" for one that loads in place |
 | `DividedList`, `DividedSection` | Rows with lines between them, and a part set off by a line above, inside a `Card` or `Dialog`. The lines run to the surface's edges |
 | `StepChart` | A value that changes in steps over time (WR history). Hover snaps a crosshair to the nearest point; points take focus and open their link |
-| `LineChart` | One count over time from zero (players online). Hover, tap or arrow keys pick a point; the parent shows its values. An optional second line (`y2`, gold) shows a part of the first on the same scale (world records among runs). Never two scales on one chart |
+| `LineChart` | One count over time from zero (players online). Hover, tap or arrow keys pick a point; the parent shows it. An optional second line (`y2`, gold) shows a part of the first on the same scale (world records among runs). Never two scales on one chart |
 | `TierSpread` | How many maps hold each tier: a donut in tier colors beside each tier's count and share; each slice and row links to that tier's maps, the others dim, and "All" closes the list (Maps page) |
 | `Donut` | Ring of linked slices, the chosen one thick and the rest dimmed, a figure inside (`TierSpread`, profile styles) |
 | `Tooltip` | Hint on hover and focus; the child must be focusable |
 | `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` | Menu button (account, mobile sections) |
-| `Dialog` | Controlled modal (`open`, `onClose`). A field marked `data-autofocus` takes focus on each opening. Closes itself, without calling `onClose`, when its page is hidden for Back |
+| `Dialog` | Controlled modal (`open`, `onClose`, `size="lg"` for two columns). A field marked `data-autofocus` takes focus on each opening. Closes itself, without calling `onClose`, when its page is hidden for Back |
 | `Input`, `Textarea`, `CountUp` | Text field with optional icon; multi-line field; animated number |
+| `ProgressBar` | `done` of `total`, named by `label`; fills in as it appears |
 | `Prose` | Long-form HTML (a post's body) in the site's type. Only for HTML the API made safe |
 
-The run dialog opens in place: `RunLink` adds `?run=<id>` to the address with `history.pushState`, and `RunDialogHost` (in the root layout) opens at once and loads the run inside. Back or Escape closes it, and the address can be shared. A run link's `href` is `/runs/{id}`, the run's own page, for new tabs. A map page's style and track work the same way, with `replaceState`.
+The run dialog opens in place: `RunLink` adds `?run=<id>` with `history.pushState`, and `RunDialogHost` (root layout) opens at once and loads the run. Back or Escape closes it; the address can be shared. So do badges (`BadgeLink`, `?badge=`). A run link's `href` is `/runs/{id}`, its own page, for new tabs. A map page's style and track work the same way, with `replaceState`.
 
 A `className` passed to a primitive is for placement (margin, width, grid), not restyling. Domain components (`RunRow`, `RunDialog`, …) live in `src/features/<feature>/` and are built from these.
 
-Overlays use the platform: `<dialog>` for Dialog, the `popover` attribute with CSS anchor positioning for Menu and Tooltip. The browser handles focus trapping, Escape, outside clicks and stacking; our code adds WAI-ARIA keyboard movement.
+Overlays use the platform: `<dialog>` for Dialog, `popover` with CSS anchor positioning for Menu and Tooltip. The browser traps focus and handles Escape, outside clicks and stacking; we add WAI-ARIA keys.
 
 ## Motion (`web/src/ui/motion.css`)
 Named utilities, so pages never write their own transitions:
@@ -63,27 +64,29 @@ Named utilities, so pages never write their own transitions:
 - `motion-rank-change`: a row that moved; re-key it to replay.
 - `motion-wr-highlight`: accent ring that pulses on a new WR.
 - `motion-draw`: an SVG line drawing itself in (a run's route); the shape needs `pathLength="1"`.
-- `motion-reveal`: a section rising in as it scrolls into view (scroll-driven; browsers without it show it at once).
+- `motion-reveal`: a section rising in as it scrolls into view (scroll-driven; else shown at once).
 - `motion-settle`: a large picture easing out of a slight zoom as the page opens (the home header).
-- `HeaderDepth` (`features/home/`): the home header's picture leans with the mouse, by its depth map (`scripts/header-depth.py`; rerun when the picture changes). Dust drifts in the light shaft; a click sends cyan traces over the surfaces (`headerTraces.ts`). WebGL, only while on screen; off on touch screens and with reduced motion.
+- `HeaderDepth` (`features/home/`): the home header's picture leans with the mouse, by its depth map (`scripts/header-depth.py`; rerun on a new picture). Dust drifts; a click sends traces (`headerTraces.ts`). WebGL, only on screen; off on touch screens and reduced motion.
 - `motion-ripple`: a ring spreading and fading from where something landed; re-key it to replay.
-- `motion-pop`: a popover menu fading in with a slight drop and grow, and fading out as it closes (`Menu`).
-- `CountUp`: counts up when scrolled into view, and from the old value when it changes. A number already in view when the page loads stays as it is.
+- `motion-shine`, `motion-shift`: a rare badge's light band, a holographic one's colours.
+- `motion-fill`: a bar filling to `--fill` (0–1) as it appears (`ProgressBar`).
+- `motion-pop`: a popover menu fading in with a slight drop and grow, out as it closes (`Menu`).
+- `CountUp`: counts up when scrolled into view, and from the old value when it changes. Numbers in view at load stay put.
 - `page-fade`: between pages (see Navigation).
 
-All of them respect `prefers-reduced-motion` and show their end state at once.
+All respect `prefers-reduced-motion`, showing the end state at once.
 
 ## Navigation
-Pages swap in place with no full page load. The old page fades out quickly and the new one fades in, using React's `<ViewTransition>` in `Page` and the `page-fade` rules in `motion.css`. The header has its own view-transition name, so it stays still during the fade. A page with views, such as a map and its Manage view, keeps its header in a route layout and wraps each view in `PageView`: switching views fades the old one out and lifts the new one in (`view-flip`), and the header stays.
+Pages swap in place without a full load: the old page fades out quickly and the new one in, using React's `<ViewTransition>` in `Page` and the `page-fade` rules in `motion.css`. The header has its own view-transition name, so it stays still. A page with views, such as a map and its Manage view, keeps its header in a route layout and wraps each view in `PageView`: switching views fades the old one out and lifts the new one in (`view-flip`), and the header stays.
 
 Links never prefetch, whether in view or hovered (lead's choice, 2026-10-19). A page loads only once it's opened, and the fade covers the wait. `e2e/navigation.e2e.ts` checks that following a link doesn't reload the page.
 
 ## Layout shell (`web/src/features/site/`)
-Header (wordmark, sections, account corner) and footer, applied in the root layout. On narrow screens the sections collapse into a menu. The account corner and the current-section highlight depend on the request, so each sits in `<Suspense>` and every page's shell stays static. Search lives on the Players page.
+Header (wordmark, sections, account corner) and footer, applied in the root layout. Narrow screens fold the sections into a menu. The account corner and current-section highlight depend on the request, so each sits in `<Suspense>` and every shell stays static. Search lives on the Players page.
 
 ## Screenshot tests
 `npm run test:ui` (part of `just check`) screenshots `/dev/ui` wide, on a phone, with the menu open and with the dialog open, and fails on any pixel change. After an intended visual change:
 ```
 cd web && npx playwright test --update-snapshots=all
 ```
-Review the new PNGs in `web/e2e/style-guide.e2e.ts-snapshots/` and commit them with the change. Playwright uses the system Chrome (`channel: "chrome"`) and reuses a running dev server. Baselines are rendered on Linux; another platform needs its own.
+Review the new PNGs in `web/e2e/style-guide.e2e.ts-snapshots/` and commit them. Playwright uses the system Chrome (`channel: "chrome"`) and reuses a running dev server. Baselines are rendered on Linux; another platform needs its own.

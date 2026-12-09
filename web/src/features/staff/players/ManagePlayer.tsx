@@ -1,6 +1,6 @@
 // A player's Manage view, under their header: bans (`manage_bans`), runs and their invalidations
-// (`invalidate_runs`), privileges (`manage_privileges`), anti-cheat detections (`review_anticheat`) and the staff
-// log about them. Any SteamID works, so
+// (`invalidate_runs`), privileges (`manage_privileges`), anti-cheat detections (`review_anticheat`), badges
+// (`manage_badges`) and the staff log about them. Any SteamID works, so
 // staff can act on a player before their first run.
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,6 +10,7 @@ import { Card, Label } from "@/ui/Card";
 import { DividedList } from "@/ui/Divided";
 import { EntryList } from "../EntryList";
 import { ReadFailure } from "../ReadFailure";
+import { PlayerBadges } from "../badges/PlayerBadges";
 import { InvalidateRuns } from "../runs/InvalidateRuns";
 import { InvalidationItem } from "../runs/InvalidationItem";
 import { readAsStaff } from "../staffApi";
@@ -23,31 +24,44 @@ export async function ManagePlayer({ steamid }: { steamid: string }) {
   const me = await signedInPlayer();
   const mayInvalidate = me?.privileges.includes("invalidate_runs") ?? false;
   const mayReview = me?.privileges.includes("review_anticheat") ?? false;
-  const [result, log, invalidations, detections] = await Promise.all([
-    getStaffPlayer(steamid),
-    readAsStaff((headers) =>
-      api.GET("/v1/staff/players/{player}/log", {
-        params: { path: { player: steamid } },
-        headers,
-      }),
-    ),
-    mayInvalidate
-      ? readAsStaff((headers) =>
-          api.GET("/v1/staff/invalidations", {
-            params: { query: { player: steamid } },
-            headers,
-          }),
-        )
-      : undefined,
-    mayReview
-      ? readAsStaff((headers) =>
-          api.GET("/v1/staff/players/{player}/detections", {
-            params: { path: { player: steamid } },
-            headers,
-          }),
-        )
-      : undefined,
-  ]);
+  const mayBadge = me?.privileges.includes("manage_badges") ?? false;
+  const [result, log, invalidations, detections, held, badges] =
+    await Promise.all([
+      getStaffPlayer(steamid),
+      readAsStaff((headers) =>
+        api.GET("/v1/staff/players/{player}/log", {
+          params: { path: { player: steamid } },
+          headers,
+        }),
+      ),
+      mayInvalidate
+        ? readAsStaff((headers) =>
+            api.GET("/v1/staff/invalidations", {
+              params: { query: { player: steamid } },
+              headers,
+            }),
+          )
+        : undefined,
+      mayReview
+        ? readAsStaff((headers) =>
+            api.GET("/v1/staff/players/{player}/detections", {
+              params: { path: { player: steamid } },
+              headers,
+            }),
+          )
+        : undefined,
+      mayBadge
+        ? readAsStaff((headers) =>
+            api.GET("/v1/staff/players/{player}/badges", {
+              params: { path: { player: steamid } },
+              headers,
+            }),
+          )
+        : undefined,
+      mayBadge
+        ? readAsStaff((headers) => api.GET("/v1/staff/badges", { headers }))
+        : undefined,
+    ]);
   if (!("data" in result)) return <ReadFailure failure={result} />;
   const { player, bans, privileges, valid_runs, invalidated_runs } =
     result.data;
@@ -143,9 +157,28 @@ export async function ManagePlayer({ steamid }: { steamid: string }) {
         </Section>
       )}
 
+      {held && badges && (
+        <Section
+          title="Badges"
+          hint="What they have and how it came. Awards and removals take a note and go in the staff log."
+        >
+          {!("data" in held) ? (
+            <ReadFailure failure={held} />
+          ) : !("data" in badges) ? (
+            <ReadFailure failure={badges} />
+          ) : (
+            <PlayerBadges
+              player={player}
+              held={held.data}
+              badges={badges.data.badges}
+            />
+          )}
+        </Section>
+      )}
+
       <Section
         title="Staff log"
-        hint="Actions on this player, their runs and their posts, newest first."
+        hint="Actions on this player, their runs, posts and badges, newest first."
       >
         {!("data" in log) ? (
           <ReadFailure failure={log} />

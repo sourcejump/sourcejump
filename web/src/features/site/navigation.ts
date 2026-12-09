@@ -4,6 +4,7 @@ export const sections = [
   { href: "/leaderboards", label: "Leaderboards" },
   { href: "/maps", label: "Maps" },
   { href: "/players", label: "Players" },
+  { href: "/badges", label: "Badges" },
   { href: "/activity", label: "Activity" },
   { href: "/servers", label: "Servers" },
 ] as const;

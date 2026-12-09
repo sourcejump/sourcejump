@@ -33,7 +33,7 @@ export async function ManageMap({ name }: { name: string }) {
   ]);
   if (!("data" in result)) return <ReadFailure failure={result} />;
   const map = result.data;
-  const may = (privilege: "manage_maps" | "manage_zones") =>
+  const may = (privilege: "manage_maps" | "manage_zones" | "manage_badges") =>
     me?.privileges.includes(privilege) ?? false;
   const zonesInForce = map.zone_sets[0]?.zones ?? [];
 
@@ -120,7 +120,7 @@ export async function ManageMap({ name }: { name: string }) {
 
       <Section
         title="Staff log"
-        hint="Tiers, images, description, release, zones and the 3D map file, newest first."
+        hint="Tiers, images, description, release, zones, the 3D map file and map lists, newest first."
       >
         {!("data" in log) ? (
           <ReadFailure failure={log} />
