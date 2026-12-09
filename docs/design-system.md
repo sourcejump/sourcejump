@@ -24,25 +24,25 @@ One visual language that every page is built from, so pages can't drift apart. S
 |---|---|
 | `Page` | Every page's content area; `width` is `wide`, `narrow` (reading) or `fill` (inside a section layout that sets its own width, such as the staff area). Runs the page fade |
 | `Link` | Every internal link; never prefetches. Lint blocks importing `next/link` elsewhere |
-| `Button`, `ButtonLink`, `ButtonAnchor` | `primary` (one per view), `secondary` (default), `ghost`; sizes `sm`, `md`. A `ghost` button with `aria-pressed` or `aria-expanded` shows the accent while on. `ButtonAnchor` is for full page loads, such as sign-in |
+| `Button`, `ButtonLink`, `ButtonAnchor` | `primary` (one per view), `secondary` (default), `ghost`; sizes `sm`, `md`. A `ghost` button with `aria-pressed` or `aria-expanded` shows the accent when on. `ButtonAnchor` is for full page loads, such as sign-in |
 | `Card`, `Label` | Bordered surface; `interactive` adds the hover lift. `Label` is the small uppercase heading |
 | `StatCard` | Headline number with label and icon, counting up, and an optional short detail beside the number (never under it, so cards in a row stay one height). `null` shows a dash |
 | `Badge` | Short status: `neutral`, `accent` (WR), `success`, `warning`, `danger` |
 | `Medal` | Placement; medals for 1–3, a plain number after |
 | `TierBadge` | `tier` and `tierCount` from the API |
-| `Avatar` | Steam avatar or initials; `sm` to `xl` |
-| `Flag` | Country flag from an ISO code, a grey placeholder without one; `hint` replaces its tooltip |
-| `Table` + `TableHead`/`TableBody`/`TableRow`/`TableHeaderCell`/`TableCell` | Leaderboards and staff lists; `numeric` cells right-align, `wrap` cells wrap long names, a `separated` row starts a group. Lists drop or stack columns to fit a phone; anything still too wide scrolls sideways in its frame |
+| `Avatar` | Steam avatar or initials, `sm`–`xl` |
+| `Flag` | Country flag from an ISO code, grey without one; `hint` replaces its tooltip |
+| `Table` + `TableHead`/`TableBody`/`TableRow`/`TableHeaderCell`/`TableCell` | Leaderboards and staff lists; `numeric` cells right-align, `wrap` cells wrap long names, `separated` rows start a group. Lists drop or stack columns to fit a phone; anything wider scrolls sideways |
 | `Tabs` | Panels on one page; `underline` or `segmented` |
 | `LinkTabs` | Looks like `Tabs`, but each tab is a link: a view the server renders, such as the Maps page's sort |
 | `Segmented` | Looks like segmented `Tabs`, for a choice that changes the view in place (a server's activity range, a post's kind). The chosen option is in the accent |
-| `ChoiceMenu` | "Label  Value ▾": one choice from a list, in a `Menu` of radio items, changing the view in place, or following each option's `href` on a server page. Boards, profiles and the Maps page use a row of them (lead, 2026-10-26); quiet options are dimmed but choosable, disabled ones dimmed and kept in place. On a phone each takes a full row |
+| `ChoiceMenu` | "Label  Value ▾": one choice from a list, in a `Menu` of radio items, changing the view in place, or following each option's `href` on a server page. Boards, profiles and the Maps page use a row of them (lead, 2026-10-26); quiet options dimmed but choosable, disabled ones dimmed in place. On a phone each takes a row |
 | `ChoiceBar` | The row those menus sit in, with any tabs beside them. Every page uses it, so the spacing between choices stays the same everywhere |
 | `Pager`, `ListFooter` | Under a list: previous and next pages, or the count and "Show more" for one that loads in place |
 | `DividedList`, `DividedSection` | Rows with lines between them, and a part set off by a line above, inside a `Card` or `Dialog`. The lines run to the surface's edges |
 | `StepChart` | A value that changes in steps over time (WR history). Hover snaps a crosshair to the nearest point; points take focus and open their link |
 | `LineChart` | One count over time from zero (players online). Hover, tap or arrow keys pick a point; the parent shows it. An optional second line (`y2`, gold) shows a part of the first on the same scale (world records among runs). Never two scales on one chart |
-| `TierSpread` | How many maps hold each tier: a donut in tier colors beside each tier's count and share; each slice and row links to that tier's maps, the others dim, and "All" closes the list (Maps page) |
+| `TierSpread` | Maps per tier: a donut in tier colors beside each tier's count and share; each slice and row links to that tier's maps, the others dim, and "All" closes the list (Maps page) |
 | `Donut` | Ring of linked slices, the chosen one thick and the rest dimmed, a figure inside (`TierSpread`, profile styles) |
 | `Tooltip` | Hint on hover and focus; the child must be focusable |
 | `Menu`, `MenuItem`, `MenuLink`, `MenuSeparator` | Menu button (account, mobile sections) |
@@ -50,12 +50,13 @@ One visual language that every page is built from, so pages can't drift apart. S
 | `Input`, `Textarea`, `CountUp` | Text field with optional icon; multi-line field; animated number |
 | `ProgressBar` | `done` of `total`, named by `label`; fills in as it appears |
 | `Prose` | Long-form HTML (a post's body) in the site's type. Only for HTML the API made safe |
+| `Backdrop` | A picture behind text (a profile background), placed by `x`, `y`, `zoom` (`dragPlacement` follows a drag), shaded for readable text |
 
 The run dialog opens in place: `RunLink` adds `?run=<id>` with `history.pushState`, and `RunDialogHost` (root layout) opens at once and loads the run. Back or Escape closes it; the address can be shared. So do badges (`BadgeLink`, `?badge=`). A run link's `href` is `/runs/{id}`, its own page, for new tabs. A map page's style and track work the same way, with `replaceState`.
 
-A `className` passed to a primitive is for placement (margin, width, grid), not restyling. Domain components (`RunRow`, `RunDialog`, …) live in `src/features/<feature>/` and are built from these.
+A primitive's `className` is for placement (margin, width, grid), not restyling. Domain components (`RunRow`, `RunDialog`, …) live in `src/features/<feature>/` and are built from these.
 
-Overlays use the platform: `<dialog>` for Dialog, `popover` with CSS anchor positioning for Menu and Tooltip. The browser traps focus and handles Escape, outside clicks and stacking; we add WAI-ARIA keys.
+Overlays use the platform: `<dialog>` for Dialog, `popover` with CSS anchor positioning for Menu and Tooltip. The browser traps focus, handles Escape, outside clicks, stacking; we add WAI-ARIA keys.
 
 ## Motion (`web/src/ui/motion.css`)
 Named utilities, so pages never write their own transitions:
@@ -79,7 +80,7 @@ All respect `prefers-reduced-motion`, showing the end state at once.
 ## Navigation
 Pages swap in place without a full load: the old page fades out quickly and the new one in, using React's `<ViewTransition>` in `Page` and the `page-fade` rules in `motion.css`. The header has its own view-transition name, so it stays still. A page with views, such as a map and its Manage view, keeps its header in a route layout and wraps each view in `PageView`: switching views fades the old one out and lifts the new one in (`view-flip`), and the header stays.
 
-Links never prefetch, whether in view or hovered (lead's choice, 2026-10-19). A page loads only once it's opened, and the fade covers the wait. `e2e/navigation.e2e.ts` checks that following a link doesn't reload the page.
+Links never prefetch, in view or hovered (lead, 2026-10-19). A page loads once opened; the fade covers the wait. `e2e/navigation.e2e.ts` checks that following a link doesn't reload the page.
 
 ## Layout shell (`web/src/features/site/`)
 Header (wordmark, sections, account corner) and footer, applied in the root layout. Narrow screens fold the sections into a menu. The account corner and current-section highlight depend on the request, so each sits in `<Suspense>` and every shell stays static. Search lives on the Players page.
@@ -89,4 +90,4 @@ Header (wordmark, sections, account corner) and footer, applied in the root layo
 ```
 cd web && npx playwright test --update-snapshots=all
 ```
-Review the new PNGs in `web/e2e/style-guide.e2e.ts-snapshots/` and commit them. Playwright uses the system Chrome (`channel: "chrome"`) and reuses a running dev server. Baselines are rendered on Linux; another platform needs its own.
+Review the new PNGs in `web/e2e/style-guide.e2e.ts-snapshots/` and commit them. Playwright uses the system Chrome and reuses a running dev server. Baselines are Linux renders; other platforms need their own.

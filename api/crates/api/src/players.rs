@@ -1,6 +1,7 @@
 //! Players, identified by SteamID64.
 
 mod activity;
+mod background;
 pub mod countries;
 mod details;
 mod list;
@@ -28,6 +29,11 @@ pub fn routes() -> OpenApiRouter<AppState> {
         .routes(routes!(personal_bests::player_personal_bests))
         .routes(routes!(runs::player_runs))
         .routes(routes!(details::update_player_details))
+        .routes(routes!(
+            background::set_player_background,
+            background::remove_player_background
+        ))
+        .routes(routes!(background::background_maps))
         .routes(routes!(countries::list_countries))
 }
 
