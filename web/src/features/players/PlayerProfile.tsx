@@ -1,7 +1,8 @@
-// A player's profile, under their header: their details, then their personal bests by style and tier, their
-// year of runs, and per style their personal bests.
+// A player's profile, under their header: their badges, their details, then their personal bests by style and
+// tier, their year of runs, and per style their personal bests.
 import { notFound, redirect } from "next/navigation";
 import { signedInPlayer } from "@/features/auth/signedInPlayer";
+import { PlayerBadgesRow } from "@/features/badges/PlayerBadgesRow";
 import { currentStyles } from "@/features/ruleset/styles";
 import { Card } from "@/ui/Card";
 import { getPlayer } from "./playerDetail";
@@ -32,6 +33,10 @@ export async function PlayerProfile({ steamid }: { steamid: string }) {
 
   return (
     <>
+      <PlayerBadgesRow
+        steamid64={player.steamid64}
+        owner={me?.steamid64 === player.steamid64}
+      />
       <PlayerDetails player={player} me={me} />
       {player.styles.length === 0 && player.legacy_maps === 0 ? (
         <Card className="text-text-muted">

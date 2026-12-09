@@ -86,7 +86,8 @@ export function managesPlayers(
       (p) =>
         p === "manage_bans" ||
         p === "invalidate_runs" ||
-        p === "manage_privileges",
+        p === "manage_privileges" ||
+        p === "manage_badges",
     ) ?? false
   );
 }

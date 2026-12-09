@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT l.id, l.action, l.target, l.reason, l.detail, l.at,\n               a.steamid64::text AS \"actor_steamid64?\", a.name AS \"actor_name?\",\n               a.avatar_url AS actor_avatar_url, a.country_code AS actor_country_code,\n               t.steamid64::text AS \"target_steamid64?\", t.name AS \"target_name?\",\n               t.avatar_url AS target_avatar_url, t.country_code AS target_country_code\n        FROM staff_log l\n        LEFT JOIN players a ON a.steamid64 = l.actor_steamid64\n        LEFT JOIN players t ON l.action = ANY($2) AND t.steamid64::text = l.target\n        WHERE ((l.action = ANY($2) AND l.target = $1::bigint::text)\n               OR (l.action = ANY($3) AND l.detail->>'player' = $1::bigint::text)\n               OR (l.action = ANY($4) AND l.detail->>'author' = $1::bigint::text))\n          AND l.id < $5\n        ORDER BY l.id DESC\n        LIMIT $6\n        ",
+  "query": "\n        SELECT l.id, l.action, l.target, l.reason, l.detail, l.at,\n               a.steamid64::text AS \"actor_steamid64?\", a.name AS \"actor_name?\",\n               a.avatar_url AS actor_avatar_url, a.country_code AS actor_country_code,\n               NULL::text AS \"target_steamid64?\", NULL::text AS \"target_name?\",\n               NULL::text AS target_avatar_url, NULL::text AS target_country_code\n        FROM staff_log l\n        LEFT JOIN players a ON a.steamid64 = l.actor_steamid64\n        WHERE ((l.action = ANY($2) AND l.target = $1)\n               OR (l.action IN ('create_map_set', 'edit_map_set', 'delete_map_set')\n                   AND (l.detail->'maps' ? $1 OR l.detail->'added' ? $1 OR l.detail->'removed' ? $1)))\n          AND l.id < $3\n        ORDER BY l.id DESC\n        LIMIT $4\n        ",
   "describe": {
     "columns": [
       {
@@ -118,41 +118,24 @@
         "ordinal": 11,
         "name": "target_name?",
         "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "players",
-            "name": "name"
-          }
-        }
+        "origin": "Expression"
       },
       {
         "ordinal": 12,
         "name": "target_avatar_url",
         "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "players",
-            "name": "avatar_url"
-          }
-        }
+        "origin": "Expression"
       },
       {
         "ordinal": 13,
         "name": "target_country_code",
         "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "players",
-            "name": "country_code"
-          }
-        }
+        "origin": "Expression"
       }
     ],
     "parameters": {
       "Left": [
-        "Int8",
-        "TextArray",
-        "TextArray",
+        "Text",
         "TextArray",
         "Int8",
         "Int8"
@@ -170,10 +153,10 @@
       true,
       true,
       null,
-      false,
-      true,
-      true
+      null,
+      null,
+      null
     ]
   },
-  "hash": "58bed94a61f665dbd08937388cbc1f42cae59756db73fc7f864455ed4da51a6a"
+  "hash": "3b0413daaf58624ecee5f4c87571778b4dbd2ccb1cc62aad07c9c07bcfab711c"
 }

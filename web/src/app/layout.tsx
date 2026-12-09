@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Play } from "next/font/google";
 import { Suspense } from "react";
+import { BadgeDialogHost } from "@/features/badges/BadgeDialogHost";
 import { RunDialogHost } from "@/features/runs/RunDialogHost";
 import { SITE_CARD } from "@/features/site/linkPreview";
 import { SiteFooter } from "@/features/site/SiteFooter";
@@ -45,6 +46,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* The run dialog, over whichever page opened it (`?run=` in the address). */}
         <Suspense>
           <RunDialogHost />
+        </Suspense>
+        {/* The badge dialog, likewise (`?badge=`). Dialogs stack in the order they open, so a run opened
+            from a badge shows over it. */}
+        <Suspense>
+          <BadgeDialogHost />
         </Suspense>
       </body>
     </html>
